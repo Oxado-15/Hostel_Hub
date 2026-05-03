@@ -1,0 +1,744 @@
+
+# Hostel Room Allocation System
+
+## Complete Workflow and Development Plan
+
+## 1) Project Goal
+
+Build a web application where:
+
+* **Students** can log in, view hostel rooms, save rooms, mark rooms as not interested, send booking requests, and update personal details.
+* **Admin** can view all booking requests, approve or decline them, manage room allocation, and export hostel data to Excel/PDF.
+* The system should prevent problems like:
+
+  * double allocation
+  * room vacancy confusion
+  * manual tracking errors
+  * delayed updates
+
+---
+
+# 2) Final Technology Stack
+
+## Frontend
+
+* **React**
+* HTML
+* CSS
+* JavaScript
+* Axios for API calls
+
+## Backend
+
+* **Node.js**
+* **Express.js**
+* **MongoDB**
+* **Mongoose**
+* CORS
+
+## Extra tools
+
+* JWT or session-based login for authentication
+* Excel/PDF export libraries
+* Optional: React Router for page routing
+
+---
+
+# 3) Roles in the System
+
+## Student
+
+A student can:
+
+* log in using roll number first
+* later log in using email after updating details
+* view available rooms
+* filter rooms
+* open room details
+* save a room for later
+* mark not interested
+* send booking request
+* update profile in About Me page
+* see housefull rooms
+* see their own room allocation status
+
+## Admin
+
+An admin can:
+
+* log in using fixed email and password
+* view all booking requests
+* approve/decline requests
+* suggest alternate rooms
+* see current hostel occupancy
+* see all students in rooms
+* export room/student data in PDF or Excel
+
+---
+
+# 4) Hostel Structure Logic
+
+You described the hostel like this:
+
+* **2 blocks**
+
+  * Junior Block
+  * Senior Block
+* **4 floors per block**
+* **10 rooms per floor**
+* Total rooms per block = 40
+* Total rooms in hostel = 80
+
+## Capacity rule
+
+* Junior rooms: up to **6 students per room**
+* Senior rooms: up to **4 students per room**
+* Each room must track:
+
+  * room number
+  * floor number
+  * block type
+  * capacity
+  * current occupancy
+  * vacancy status
+
+---
+
+# 5) Frontend Structure
+
+## A. Main Landing Page
+
+This is the first page students see before logging in.
+
+### It should include:
+
+* a simple and clean UI
+* multiple sections explaining the hostel room allocation system
+* a login button on the right side of the top navigation bar
+* a short introduction about the app
+* highlights like:
+
+  * room availability tracking
+  * online booking requests
+  * admin approval system
+  * student profile updates
+
+### Purpose
+
+The landing page should make it easy for students to understand what the app does and guide them to login.
+
+---
+
+## B. Login Page
+
+This page must support **2 account types**:
+
+### 1. Student Login
+
+* Initial login using **roll number**
+* Later login using **email** after profile update
+* Password handling can be defined by backend rules
+* The roll number format can be checked in backend, not heavily enforced in frontend
+
+### 2. Admin Login
+
+* Fixed admin email:
+
+  * `admin123@gmail.com`
+* Fixed password:
+
+  * `qwerty@07`
+
+### Login page fields
+
+* username/email
+* password
+
+### Login behavior
+
+* If admin credentials match, redirect to **admin dashboard**
+* If student login is successful, redirect to **student home page**
+
+---
+
+# 6) Student Pages and Features
+
+## A. Student Home Page
+
+This is the main dashboard for students after login.
+
+### It should show:
+
+* all hostel rooms
+* block name
+* floor number
+* room number
+* vacancy count
+* room occupancy status
+* room color based on vacancy
+
+### Room card should contain:
+
+* block name
+* floor
+* room number
+* number of students currently staying
+* number of empty seats
+* status label:
+
+  * available
+  * almost full
+  * full
+
+---
+
+## B. Room Details Section
+
+When a student opens a room, they should see:
+
+* list of students already in that room
+* room capacity
+* floor
+* block
+* vacancy left
+* booking status
+
+---
+
+## C. Actions available on each room
+
+Each room card should have:
+
+* **Save for later**
+* **Book this room**
+* **Not interested**
+* optional message box for reason / note
+
+### Meaning of each action
+
+#### Save for later
+
+* room goes into the student’s saved list
+* student can revisit later
+
+#### Not interested
+
+* room goes into the not interested list
+* student will not be shown that room repeatedly, unless they reset preferences
+
+#### Book this room
+
+* sends a request to admin
+* does not directly allocate the room
+* waits for admin approval
+
+#### Optional text box
+
+* student can write why they want that room
+* this message is sent to admin with the request
+
+---
+
+## D. HouseFull Page
+
+This page should show:
+
+* all rooms that are full
+* block name
+* floor
+* room number
+* current occupancy = capacity
+
+This page helps students quickly avoid rooms with no vacancy.
+
+---
+
+## E. Save for Later Page
+
+This page should show:
+
+* all rooms saved by the student
+* room details
+* remove/save again options
+
+---
+
+## F. Not Interested Page
+
+This page should show:
+
+* rooms that the student marked as not interested
+* option to remove from this list if needed
+
+---
+
+## G. About Me Page
+
+This is very important.
+
+### It should contain:
+
+* name
+* branch
+* section
+* email
+* roll number
+* optional other student details
+
+### Purpose
+
+At first login, the student may only use roll number.
+Later, the student must update their profile details here.
+
+### After update:
+
+* the email becomes usable for login
+* the backend must store the email for that student
+* next time the student can log in with email + password
+
+---
+
+# 7) Dynamic Booking Workflow
+
+This is the core logic of the project.
+
+## Booking flow
+
+1. Student opens room details.
+2. Student clicks **Book this room**.
+3. Booking request is sent to the backend.
+4. Backend stores request as **pending**.
+5. Admin gets this request in admin panel.
+6. Admin reviews it.
+7. Admin either:
+
+   * approves
+   * declines
+   * suggests another room
+
+## If admin approves:
+
+* student room status changes to approved
+* room occupancy increases
+* vacancy decreases
+* room may become full
+* the room details update across all student dashboards
+* students already in that room should see the new student added
+* the change should happen in the background
+
+## If admin declines:
+
+* request status changes to declined
+* the student gets a message/notification
+* the room remains unchanged
+
+## If admin suggests another room:
+
+* the student sees the suggestion
+* student can decide whether to book that room
+
+---
+
+# 8) Admin Pages and Features
+
+## A. Admin Home
+
+After login, admin should see:
+
+* summary cards of total rooms
+* total occupied rooms
+* total vacant rooms
+* pending booking requests
+* full rooms count
+* student count
+
+---
+
+## B. Requests Page
+
+This page should show:
+
+* student name
+* roll number / email
+* requested room
+* reason/message
+* current room occupancy
+* approve button
+* decline button
+* suggest alternate room option
+
+---
+
+## C. Student Details Page
+
+Admin should be able to view:
+
+* student name
+* branch
+* section
+* email
+* allocated room
+* room status
+* expected stay duration / leave date
+
+---
+
+## D. Export Function
+
+Admin should be able to export:
+
+* student list
+* room allocation list
+* room vacancy list
+* pending requests
+
+Export formats:
+
+* PDF
+* Excel
+
+---
+
+# 9) Room Color Logic for the 3D / Visual Hostel Model
+
+You want a fun visual model for easy understanding. Good idea.
+
+## Suggested color logic
+
+To make it clear and consistent:
+
+* **Green** = room is empty or almost empty
+* **Yellow** = room is less than half full
+* **Orange** = room is more than half full but not full
+* **Red** = room is full
+
+This can be shown in:
+
+* a 3D hostel model
+* floor-wise room cards
+* room blocks
+* compact grid view
+
+### UI purpose
+
+This gives the student a quick visual understanding of room availability without reading every detail.
+
+---
+
+# 10) Suggested Page Routing
+
+## Student routes
+
+* `/` → landing page
+* `/login` → login page
+* `/home` → student dashboard
+* `/room/:id` → room details page
+* `/saved` → saved rooms page
+* `/not-interested` → not interested page
+* `/housefull` → full rooms page
+* `/about-me` → profile update page
+
+## Admin routes
+
+* `/admin/login`
+* `/admin/dashboard`
+* `/admin/requests`
+* `/admin/students`
+* `/admin/rooms`
+* `/admin/export`
+
+---
+
+# 11) Backend Workflow
+
+The backend should be built to support the frontend step by step.
+
+## Main responsibilities
+
+* authenticate users
+* manage room data
+* store student details
+* store booking requests
+* update room occupancy
+* handle approval/decline logic
+* provide data to frontend through APIs
+* export reports
+
+---
+
+# 12) Database Design
+
+You should create separate collections in MongoDB.
+
+## A. Users Collection
+
+Stores student and admin login details.
+
+### Fields:
+
+* name
+* email
+* password
+* role (`student` / `admin`)
+* rollNumber
+* branch
+* section
+* collegeCode
+* admissionYear
+* roomAllocated
+* stayUntil
+* profileCompleted
+
+---
+
+## B. Rooms Collection
+
+Stores room data.
+
+### Fields:
+
+* blockName
+* floorNumber
+* roomNumber
+* capacity
+* occupiedSeats
+* vacantSeats
+* status
+* listOfStudents
+
+---
+
+## C. BookingRequests Collection
+
+Stores booking requests.
+
+### Fields:
+
+* studentId
+* studentName
+* requestedRoomId
+* reason
+* status (`pending`, `approved`, `declined`, `suggested`)
+* adminMessage
+* requestedAt
+* resolvedAt
+
+---
+
+## D. SavedRooms Collection
+
+Stores saved rooms.
+
+### Fields:
+
+* studentId
+* roomId
+* savedAt
+
+---
+
+## E. NotInterested Collection
+
+Stores rooms student rejected.
+
+### Fields:
+
+* studentId
+* roomId
+* markedAt
+
+---
+
+## F. Notifications Collection
+
+Stores messages for students.
+
+### Fields:
+
+* recipientId
+* message
+* type
+* readStatus
+* createdAt
+
+---
+
+# 13) Important Backend Logic Rules
+
+## Rule 1: No double allocation
+
+A room should never allow more students than its capacity.
+
+## Rule 2: Real-time room update
+
+When admin approves a booking:
+
+* room occupancy must update immediately in database
+* all frontends must fetch the updated data
+
+## Rule 3: Login transition
+
+* before profile update: student logs in with roll number
+* after profile update: student can also log in with email
+
+## Rule 4: Admin approval control
+
+Only admin can finalize allocation.
+
+## Rule 5: Silent update
+
+Room status changes in background without notifying all students globally.
+
+---
+
+# 14) API Workflow You Will Need
+
+## Authentication
+
+* register/update student
+* login student
+* login admin
+* verify token
+
+## Room APIs
+
+* get all rooms
+* get room by id
+* get rooms by block/floor/status
+* get full rooms
+* update room occupancy
+
+## Booking APIs
+
+* create booking request
+* get student booking requests
+* get admin pending requests
+* approve booking
+* decline booking
+* suggest alternate room
+
+## Student APIs
+
+* get student profile
+* update profile
+* get saved rooms
+* get not interested rooms
+
+## Admin APIs
+
+* get all students
+* get all room details
+* export data
+
+---
+
+# 15) Step-by-Step Development Order
+
+This is the safest way to build the project.
+
+## Phase 1: UI planning
+
+* decide pages
+* design navigation
+* finalize student/admin routes
+* finalize color scheme and layout
+
+## Phase 2: React frontend setup
+
+* create landing page
+* create login page
+* create student dashboard
+* create admin dashboard
+* create pages for saved, not interested, housefull, about me
+
+## Phase 3: Backend setup
+
+* initialize Node.js project
+* install Express, Mongoose, Cors, Axios
+* connect MongoDB
+* create model schemas
+* create route files
+* create controllers
+
+## Phase 4: Authentication
+
+* build student login
+* build admin login
+* create protected routes
+* store login state securely
+
+## Phase 5: Room management
+
+* insert hostel room data
+* display room cards
+* show availability and occupancy
+* implement room filtering
+
+## Phase 6: Booking system
+
+* student sends request
+* admin receives request
+* admin approves/declines
+* room status updates
+
+## Phase 7: Profile system
+
+* About Me page
+* student detail updates
+* email login activation after update
+
+## Phase 8: Special lists
+
+* saved rooms
+* not interested rooms
+* housefull rooms
+
+## Phase 9: Reports and exports
+
+* generate PDF
+* generate Excel
+* allow admin exports
+
+## Phase 10: Visual enhancement
+
+* 3D hostel model or visual block layout
+* room color coding
+* better UI styling
+* responsive design
+
+---
+
+# 16) What Must Be Kept in Mind
+
+## Very important points
+
+* student cannot directly allocate a room
+* only admin can approve
+* room occupancy must never exceed capacity
+* email login should work only after profile update
+* full rooms must be separated into housefull page
+* admin should see all student room details
+* exports must be available for admin
+* frontend should remain simple for students
+* system should update dynamically like a live platform
+
+---
+
+# 17) Final Project Flow in Simple Form
+
+1. Student opens landing page.
+2. Student clicks login.
+3. Student logs in using roll number.
+4. Student lands on room dashboard.
+5. Student views rooms, filters them, and checks details.
+6. Student saves rooms or marks not interested.
+7. Student sends booking request for a room.
+8. Admin receives request.
+9. Admin approves or declines.
+10. System updates room availability instantly.
+11. Student profile can be updated in About Me.
+12. After update, student can log in using email next time.
+13. Admin can export data anytime.
+
+---
+
