@@ -70,138 +70,184 @@ const AdminDashboard = () => {
     const historyRequests = requests.filter(r => r.status !== 'pending');
 
     return (
-        <div className="min-h-screen bg-gray-50 font-sans">
-            {/* Header */}
-            <header className="bg-indigo-950 text-white shadow-md sticky top-0 z-30">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-                    <div className="flex items-center gap-2">
-                        <Shield className="h-6 w-6 text-indigo-400" />
-                        <span className="font-bold text-xl tracking-tight">Admin Portal</span>
+        <div className="min-h-screen bg-[#F8FAFC] font-sans transition-colors duration-500">
+            <style>{`
+                @keyframes slideInUp {
+                    from { opacity: 0; transform: translateY(20px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                .animate-slide-up {
+                    animation: slideInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+                }
+                .nav-glass {
+                    background: rgba(15, 23, 42, 0.95);
+                    backdrop-filter: blur(20px);
+                    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+                }
+            `}</style>
+
+            {/* Admin Header */}
+            <header className="nav-glass sticky top-0 z-50 transition-all duration-300 shadow-2xl">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex justify-between items-center">
+                    <div className="flex items-center gap-4 group cursor-pointer" onClick={() => navigate('/admin/dashboard')}>
+                        <div className="p-2.5 bg-indigo-500 rounded-2xl shadow-lg shadow-indigo-500/30 group-hover:rotate-12 transition-transform">
+                            <Shield className="h-6 w-6 text-white" />
+                        </div>
+                        <div>
+                            <span className="font-black text-2xl tracking-tighter text-white block leading-none">WardenPortal</span>
+                            <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mt-1">Hostel Management v2.0</span>
+                        </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                        <span className="text-indigo-200 hidden sm:inline-block">{user?.name}</span>
-                        <button onClick={handleLogout} className="flex items-center gap-1 text-sm bg-indigo-900 hover:bg-indigo-800 px-3 py-2 rounded-lg transition border border-indigo-700">
-                            <LogOut className="h-4 w-4" /> Logout
+
+                    <div className="flex items-center gap-6">
+                        <div className="hidden md:block text-right">
+                            <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Master Admin</p>
+                            <p className="text-sm font-bold text-white">{user?.name}</p>
+                        </div>
+                        <div className="h-10 w-px bg-white/10 hidden md:block"></div>
+                        <button onClick={handleLogout} className="flex items-center gap-2 p-3 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white rounded-xl transition-all shadow-sm border border-red-500/20 font-bold text-xs uppercase tracking-widest">
+                            <LogOut className="h-4 w-4" /> Sign Out
                         </button>
                     </div>
                 </div>
             </header>
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                
-                <div className="mb-8 bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center">
-                    <div>
-                        <h2 className="text-2xl font-bold text-gray-900">Booking Requests</h2>
-                        <p className="text-gray-500 text-sm">Review and manage student accommodation requests.</p>
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+
+                {/* Analytics & Export Bar */}
+                <div className="bg-white p-10 rounded-[3rem] shadow-xl shadow-gray-200/50 border border-gray-100 flex flex-col lg:flex-row justify-between items-center gap-8 animate-slide-up">
+                    <div className="text-center lg:text-left">
+                        <h2 className="text-4xl font-black text-gray-900 tracking-tighter">Queue Management</h2>
+                        <p className="text-gray-400 font-medium mt-2">Oversee room allocations and student requests in real-time.</p>
                     </div>
-                    <div className="flex items-center gap-3">
-                        <a 
-                            href="http://localhost:5000/api/export/excel" 
-                            target="_blank" 
+                    <div className="flex items-center gap-4">
+                        <a
+                            href="http://localhost:5000/api/export/excel"
+                            target="_blank"
                             rel="noreferrer"
-                            className="flex items-center gap-2 px-4 py-2 bg-green-50 text-green-700 border border-green-200 rounded-lg hover:bg-green-100 transition font-medium"
+                            className="flex items-center gap-3 px-8 py-4 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-[1.5rem] hover:bg-emerald-600 hover:text-white transition-all transform hover:-translate-y-1 active:scale-95 font-black text-xs uppercase tracking-widest shadow-lg shadow-emerald-500/10"
                         >
-                            <FileText className="w-4 h-4" /> Export Excel
+                            <FileText className="w-4 h-4" /> Sheet
                         </a>
-                        <a 
-                            href="http://localhost:5000/api/export/pdf" 
-                            target="_blank" 
+                        <a
+                            href="http://localhost:5000/api/export/pdf"
+                            target="_blank"
                             rel="noreferrer"
-                            className="flex items-center gap-2 px-4 py-2 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg hover:bg-rose-100 transition font-medium"
+                            className="flex items-center gap-3 px-8 py-4 bg-rose-50 text-rose-700 border border-rose-100 rounded-[1.5rem] hover:bg-rose-600 hover:text-white transition-all transform hover:-translate-y-1 active:scale-95 font-black text-xs uppercase tracking-widest shadow-lg shadow-rose-500/10"
                         >
-                            <FileText className="w-4 h-4" /> Export PDF
+                            <FileText className="w-4 h-4" /> Document
                         </a>
                     </div>
                 </div>
 
-                <div className="space-y-12">
-                    {/* Pending Section */}
-                    <section>
-                        <h3 className="text-lg font-bold text-gray-900 mb-4 border-b pb-2 flex items-center gap-2">
-                            Pending Requests 
-                            <span className="bg-indigo-100 text-indigo-800 text-xs px-2 py-0.5 rounded-full">{pendingRequests.length}</span>
+                {/* Pending Requests Section */}
+                <section className="animate-slide-up" style={{ animationDelay: '0.1s' }}>
+                    <div className="flex items-center justify-between mb-8 px-4">
+                        <h3 className="text-xl font-black text-gray-900 uppercase tracking-widest flex items-center gap-4">
+                            Active Requests
+                            <span className="bg-indigo-600 text-white text-[10px] px-3 py-1 rounded-full shadow-lg shadow-indigo-500/30">{pendingRequests.length}</span>
                         </h3>
-                        
-                        {pendingRequests.length === 0 ? (
-                            <div className="bg-white p-8 rounded-xl border border-gray-100 text-center text-gray-500">
-                                No pending requests at the moment.
-                            </div>
-                        ) : (
-                            <div className="grid gap-4">
-                                {pendingRequests.map(req => (
-                                    <div key={req._id} className="bg-white p-6 rounded-xl border border-indigo-100 shadow-sm flex flex-col md:flex-row justify-between md:items-center gap-6">
-                                        
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-grow">
-                                            <div>
-                                                <p className="text-sm text-gray-500 uppercase tracking-wider font-semibold">Student</p>
-                                                <p className="font-bold text-gray-900 text-lg">{req.studentId?.name || 'Unknown'}</p>
-                                                <p className="text-sm text-gray-600">{req.studentId?.rollNumber} &bull; {req.studentId?.branch || 'N/A'}</p>
-                                                {req.reason && <p className="text-sm text-gray-500 mt-2 italic border-l-2 border-gray-200 pl-2">"{req.reason}"</p>}
-                                            </div>
-                                            <div>
-                                                <p className="text-sm text-gray-500 uppercase tracking-wider font-semibold">Requested Room</p>
-                                                <p className="font-bold text-gray-900 text-lg">{req.requestedRoomId?.roomNumber}</p>
-                                                <p className="text-sm text-gray-600">{req.requestedRoomId?.blockName} &bull; Vacant: {req.requestedRoomId?.vacantSeats}</p>
-                                            </div>
-                                        </div>
+                    </div>
 
-                                        <div className="flex gap-3 md:flex-col lg:flex-row">
-                                            <button 
-                                                onClick={() => handleApprove(req._id)}
-                                                disabled={processingId === req._id}
-                                                className="flex-1 lg:flex-none flex items-center justify-center gap-1 bg-green-600 text-white px-5 py-2.5 rounded-lg hover:bg-green-700 transition font-medium disabled:opacity-50"
-                                            >
-                                                {processingId === req._id ? '...' : <><Check className="w-4 h-4" /> Approve</>}
-                                            </button>
-                                            <button 
-                                                onClick={() => handleDecline(req._id)}
-                                                disabled={processingId === req._id}
-                                                className="flex-1 lg:flex-none flex items-center justify-center gap-1 bg-red-50 text-red-600 border border-red-200 px-5 py-2.5 rounded-lg hover:bg-red-100 transition font-medium disabled:opacity-50"
-                                            >
-                                                {processingId === req._id ? '...' : <><X className="w-4 h-4" /> Decline</>}
-                                            </button>
+                    {pendingRequests.length === 0 ? (
+                        <div className="bg-white p-20 rounded-[3rem] border border-dashed border-gray-200 text-center shadow-inner">
+                            <FileText className="w-16 h-16 text-gray-200 mx-auto mb-6" />
+                            <p className="text-gray-400 font-black text-sm uppercase tracking-widest">Inbox Zero. All requests cleared.</p>
+                        </div>
+                    ) : (
+                        <div className="grid gap-8">
+                            {pendingRequests.map((req, i) => (
+                                <div key={req._id} className="group bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/40 flex flex-col xl:flex-row justify-between xl:items-center gap-10 hover:border-indigo-500 transition-all duration-500 animate-slide-up" style={{ animationDelay: `${0.2 + (i * 0.1)}s` }}>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10 flex-grow">
+                                        <div className="space-y-4">
+                                            <p className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.2em]">Applicant Details</p>
+                                            <div>
+                                                <h4 className="font-black text-gray-900 text-2xl group-hover:text-indigo-600 transition-colors">{req.studentId?.name || 'Incomplete Profile'}</h4>
+                                                <p className="text-sm font-bold text-gray-400 mt-1 uppercase tracking-widest">{req.studentId?.rollNumber} &bull; {req.studentId?.branch || 'General'}</p>
+                                            </div>
+                                            {req.reason && (
+                                                <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 italic text-gray-500 text-xs leading-relaxed">
+                                                    "{req.reason}"
+                                                </div>
+                                            )}
                                         </div>
-                                        
+                                        <div className="space-y-4">
+                                            <p className="text-[10px] font-black text-emerald-400 uppercase tracking-[0.2em]">Room Intent</p>
+                                            <div className="p-6 bg-[#F8FAFC] rounded-[2rem] border border-gray-100 group-hover:bg-indigo-50 group-hover:border-indigo-100 transition-all">
+                                                <h4 className="font-black text-gray-900 text-3xl mb-1 tracking-tighter">{req.requestedRoomId?.roomNumber}</h4>
+                                                <p className="text-xs font-black text-gray-400 uppercase tracking-widest">{req.requestedRoomId?.blockName} &bull; {req.requestedRoomId?.vacantSeats} Seats Vacant</p>
+                                            </div>
+                                        </div>
                                     </div>
-                                ))}
-                            </div>
-                        )}
-                    </section>
 
-                    {/* History Section */}
-                    <section>
-                        <h3 className="text-lg font-bold text-gray-900 mb-4 border-b pb-2">Recent History</h3>
-                        
-                        {historyRequests.length === 0 ? (
-                            <p className="text-gray-500 italic">No request history found.</p>
-                        ) : (
-                            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                                <table className="min-w-full divide-y divide-gray-200">
-                                    <thead className="bg-gray-50">
-                                        <tr>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Room</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date Resolved</th>
+                                    <div className="flex gap-4 min-w-[280px]">
+                                        <button
+                                            onClick={() => handleApprove(req._id)}
+                                            disabled={processingId === req._id}
+                                            className="flex-1 flex items-center justify-center gap-3 bg-[#0F172A] text-white px-8 py-5 rounded-2xl hover:bg-emerald-600 transition-all font-black text-xs uppercase tracking-widest shadow-xl active:scale-95 disabled:opacity-50"
+                                        >
+                                            {processingId === req._id ? <div className="h-4 w-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div> : <><Check className="w-4 h-4" /> Finalize</>}
+                                        </button>
+                                        <button
+                                            onClick={() => handleDecline(req._id)}
+                                            disabled={processingId === req._id}
+                                            className="p-5 bg-white border border-gray-200 text-gray-400 hover:text-red-600 hover:bg-red-50 hover:border-red-100 rounded-2xl transition-all shadow-sm disabled:opacity-50"
+                                        >
+                                            {processingId === req._id ? '...' : <X className="w-5 h-5" />}
+                                        </button>
+                                    </div>
+
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </section>
+
+                {/* History Section */}
+                <section className="animate-slide-up" style={{ animationDelay: '0.4s' }}>
+                    <h3 className="text-xl font-black text-gray-900 uppercase tracking-widest mb-8 px-4 flex items-center gap-4">
+                        Resolution Audit <div className="h-px bg-gray-100 flex-grow"></div>
+                    </h3>
+
+                    {historyRequests.length === 0 ? (
+                        <p className="text-gray-400 font-bold italic px-4">No audit trail available for previous cycles.</p>
+                    ) : (
+                        <div className="bg-white rounded-[3rem] shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden">
+                            <div className="overflow-x-auto">
+                                <table className="min-w-full">
+                                    <thead>
+                                        <tr className="bg-gray-50/50 border-b border-gray-100">
+                                            <th className="px-10 py-6 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">Student Subject</th>
+                                            <th className="px-10 py-6 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">Room Reference</th>
+                                            <th className="px-10 py-6 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">System Status</th>
+                                            <th className="px-10 py-6 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">Timestamp</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="bg-white divide-y divide-gray-200">
+                                    <tbody className="divide-y divide-gray-50">
                                         {historyRequests.map(req => (
-                                            <tr key={req._id}>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                                    {req.studentId?.name} ({req.studentId?.rollNumber})
+                                            <tr key={req._id} className="hover:bg-gray-50/50 transition-colors">
+                                                <td className="px-10 py-6">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-[10px] font-black text-gray-500 uppercase">
+                                                            {req.studentId?.name ? req.studentId.name.charAt(0) : '?'}
+                                                        </div>
+                                                        <div>
+                                                            <p className="font-bold text-gray-900">{req.studentId?.name || 'N/A'}</p>
+                                                            <p className="text-[10px] font-black text-gray-400 uppercase">{req.studentId?.rollNumber}</p>
+                                                        </div>
+                                                    </div>
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {req.requestedRoomId?.roomNumber}
+                                                <td className="px-10 py-6 text-sm font-bold text-gray-600">
+                                                    {req.requestedRoomId?.roomNumber || 'Deleted Room'}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
-                                                    <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                                                        req.status === 'approved' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                                                    }`}>
+                                                <td className="px-10 py-6">
+                                                    <span className={`px-4 py-1.5 inline-flex text-[10px] font-black uppercase tracking-widest rounded-full ${req.status === 'approved' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
+                                                        }`}>
                                                         {req.status}
                                                     </span>
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                <td className="px-10 py-6 text-[10px] font-black text-gray-400 uppercase tracking-widest">
                                                     {req.resolvedAt ? new Date(req.resolvedAt).toLocaleDateString() : 'N/A'}
                                                 </td>
                                             </tr>
@@ -209,9 +255,9 @@ const AdminDashboard = () => {
                                     </tbody>
                                 </table>
                             </div>
-                        )}
-                    </section>
-                </div>
+                        </div>
+                    )}
+                </section>
             </main>
         </div>
     );
@@ -220,7 +266,7 @@ const AdminDashboard = () => {
 // Simple Shield icon fallback if needed
 const Shield = ({ className }) => (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
     </svg>
 );
 

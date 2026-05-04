@@ -2,13 +2,13 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
-import { Building, MapPin, Users, Heart, XCircle, CalendarCheck, AlertCircle } from 'lucide-react';
+import { Building, MapPin, Users, Heart, XCircle, CalendarCheck, AlertCircle, ArrowRight } from 'lucide-react';
 
 const RoomDetails = () => {
     const { id } = useParams();
     const { user } = useContext(AuthContext);
     const navigate = useNavigate();
-    
+
     const [room, setRoom] = useState(null);
     const [loading, setLoading] = useState(true);
     const [bookingReason, setBookingReason] = useState('');
@@ -38,7 +38,7 @@ const RoomDetails = () => {
             setMessage({ type: 'error', text: 'This room is full.' });
             return;
         }
-        
+
         try {
             await axios.post('http://localhost:5000/api/bookings', {
                 studentId: user._id,
@@ -76,115 +76,156 @@ const RoomDetails = () => {
     const isFull = room.vacantSeats === 0;
 
     return (
-        <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 font-sans">
-            <div className="max-w-4xl mx-auto space-y-6">
-                
+        <div className="min-h-screen bg-[#F8FAFC] py-16 px-4 sm:px-6 lg:px-8 font-sans">
+            <style>{`
+                @keyframes slideIn {
+                    from { opacity: 0; transform: translateX(-20px); }
+                    to { opacity: 1; transform: translateX(0); }
+                }
+                .animate-slide-in {
+                    animation: slideIn 0.5s ease-out forwards;
+                }
+            `}</style>
+
+            <div className="max-w-5xl mx-auto space-y-10">
+
                 {/* Header Navigation */}
-                <button 
-                    onClick={() => navigate(-1)} 
-                    className="text-indigo-600 hover:text-indigo-800 font-medium transition"
+                <button
+                    onClick={() => navigate(-1)}
+                    className="flex items-center gap-3 text-gray-500 hover:text-indigo-600 font-black text-xs uppercase tracking-[0.2em] transition-all group"
                 >
-                    &larr; Back to Rooms
+                    <ArrowRight className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform" />
+                    Back to Inventory
                 </button>
 
                 {/* Main Card */}
-                <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-                    <div className={`p-8 ${isFull ? 'bg-red-600' : 'bg-indigo-600'} text-white flex justify-between items-center`}>
-                        <div>
-                            <h1 className="text-4xl font-extrabold tracking-tight mb-2">Room {room.roomNumber}</h1>
-                            <div className="flex items-center gap-4 text-indigo-100">
-                                <span className="flex items-center gap-1"><Building className="w-4 h-4" /> {room.blockName}</span>
-                                <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> Floor {room.floorNumber}</span>
+                <div className="bg-white rounded-[3rem] shadow-2xl shadow-gray-200/50 border border-gray-100 overflow-hidden animate-fade-in">
+                    <div className={`p-12 ${isFull ? 'bg-red-600' : 'bg-[#0F172A]'} text-white flex flex-col md:flex-row justify-between items-center gap-8 relative overflow-hidden`}>
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -mr-32 -mt-32"></div>
+                        <div className="relative z-10 text-center md:text-left">
+                            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 rounded-full text-[10px] font-black uppercase tracking-widest mb-6 border border-white/10 backdrop-blur-md">
+                                <Building className="w-3 h-3" /> {room.blockName}
+                            </div>
+                            <h1 className="text-6xl font-black tracking-tighter mb-4">Room {room.roomNumber}</h1>
+                            <div className="flex items-center justify-center md:justify-start gap-6 text-indigo-200/60 font-bold text-sm uppercase tracking-widest">
+                                <span className="flex items-center gap-2"><MapPin className="w-4 h-4" /> Level {room.floorNumber}</span>
+                                <span className="flex items-center gap-2"><Users className="w-4 h-4" /> {room.capacity} Total Seats</span>
                             </div>
                         </div>
-                        <div className="text-right">
-                            <p className="text-5xl font-black">{room.vacantSeats}</p>
-                            <p className="text-sm uppercase tracking-wider font-semibold opacity-80">Vacant Seats</p>
+                        <div className="relative z-10 bg-white/10 backdrop-blur-xl p-8 rounded-[2rem] border border-white/20 text-center min-w-[160px]">
+                            <p className="text-6xl font-black tracking-tighter mb-1">{room.vacantSeats}</p>
+                            <p className="text-[10px] uppercase tracking-[0.2em] font-black opacity-60">Vacant Now</p>
                         </div>
                     </div>
 
-                    <div className="p-8 grid md:grid-cols-2 gap-12">
+                    <div className="p-12 grid lg:grid-cols-12 gap-16">
                         {/* Info Section */}
-                        <div className="space-y-6">
-                            <h3 className="text-xl font-bold text-gray-900 border-b pb-2">Room Status</h3>
-                            
-                            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200">
-                                <div className="flex items-center gap-3">
-                                    <Users className="text-indigo-600 w-6 h-6" />
-                                    <span className="font-semibold text-gray-700">Capacity</span>
-                                </div>
-                                <span className="font-bold text-xl">{room.capacity}</span>
-                            </div>
-                            
-                            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200">
-                                <div className="flex items-center gap-3">
-                                    <Users className="text-gray-400 w-6 h-6" />
-                                    <span className="font-semibold text-gray-700">Occupied</span>
-                                </div>
-                                <span className="font-bold text-xl">{room.occupiedSeats}</span>
-                            </div>
+                        <div className="lg:col-span-7 space-y-12">
+                            <section>
+                                <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center gap-4">
+                                    Occupancy Intelligence <div className="h-px bg-gray-100 flex-grow"></div>
+                                </h3>
 
-                            <div className="pt-4">
-                                <h4 className="font-bold text-gray-900 mb-3">Current Students in Room</h4>
+                                <div className="grid sm:grid-cols-2 gap-6">
+                                    <div className="p-6 bg-gray-50 rounded-3xl border border-gray-100 group hover:border-indigo-500 transition-colors">
+                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Total Capacity</p>
+                                        <div className="flex items-end gap-3">
+                                            <span className="text-4xl font-black text-gray-900">{room.capacity}</span>
+                                            <span className="text-sm font-bold text-gray-400 mb-1.5 uppercase">Students</span>
+                                        </div>
+                                    </div>
+                                    <div className="p-6 bg-gray-50 rounded-3xl border border-gray-100 group hover:border-indigo-500 transition-colors">
+                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Currently Allocated</p>
+                                        <div className="flex items-end gap-3">
+                                            <span className="text-4xl font-black text-indigo-600">{room.occupiedSeats}</span>
+                                            <span className="text-sm font-bold text-gray-400 mb-1.5 uppercase">Residents</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section>
+                                <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center gap-4">
+                                    Roommates Profile <div className="h-px bg-gray-100 flex-grow"></div>
+                                </h3>
                                 {room.listOfStudents && room.listOfStudents.length > 0 ? (
-                                    <ul className="space-y-2">
-                                        {room.listOfStudents.map(s => (
-                                            <li key={s._id} className="text-gray-600 flex items-center gap-2">
-                                                <div className="w-2 h-2 rounded-full bg-indigo-400"></div>
-                                                {s.name} ({s.branch} - {s.rollNumber})
-                                            </li>
+                                    <div className="grid gap-4">
+                                        {room.listOfStudents.map((s, i) => (
+                                            <div key={s._id} className="flex items-center justify-between p-5 bg-white border border-gray-100 rounded-2xl hover:shadow-lg transition-all animate-slide-in" style={{ animationDelay: `${i * 0.1}s` }}>
+                                                <div className="flex items-center gap-4">
+                                                    <div className="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 font-black">
+                                                        {s.name.charAt(0)}
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-bold text-gray-900">{s.name}</p>
+                                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{s.branch} • {s.rollNumber}</p>
+                                                    </div>
+                                                </div>
+                                                <div className="px-3 py-1 bg-green-50 text-green-600 rounded-full text-[10px] font-black uppercase tracking-widest">Verified</div>
+                                            </div>
                                         ))}
-                                    </ul>
+                                    </div>
                                 ) : (
-                                    <p className="text-gray-500 italic">No students are currently allocated to this room.</p>
+                                    <div className="p-10 bg-gray-50 rounded-[2rem] border border-dashed border-gray-200 text-center">
+                                        <Users className="w-8 h-8 text-gray-300 mx-auto mb-4" />
+                                        <p className="text-gray-400 font-bold text-sm">Room is currently unoccupied.</p>
+                                    </div>
                                 )}
-                            </div>
+                            </section>
                         </div>
 
                         {/* Action Section */}
-                        <div className="space-y-6">
-                            <h3 className="text-xl font-bold text-gray-900 border-b pb-2">Actions</h3>
-                            
-                            {message.text && (
-                                <div className={`p-4 rounded-lg flex items-start gap-3 ${message.type === 'error' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>
-                                    <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                                    <p className="text-sm font-medium">{message.text}</p>
+                        <div className="lg:col-span-5 space-y-10">
+                            <div className="bg-[#F8FAFC] p-8 rounded-[2.5rem] border border-gray-100 space-y-8 sticky top-32">
+                                <h3 className="text-2xl font-black text-gray-900 tracking-tighter">Secure Allocation</h3>
+
+                                {message.text && (
+                                    <div className={`p-5 rounded-2xl flex items-start gap-4 animate-slide-in ${message.type === 'error' ? 'bg-red-50 text-red-700 border border-red-100' : 'bg-indigo-50 text-indigo-700 border border-indigo-100'}`}>
+                                        <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                                        <p className="text-xs font-bold leading-relaxed">{message.text}</p>
+                                    </div>
+                                )}
+
+                                <div className="space-y-4">
+                                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">Allocation Rationale</label>
+                                    <textarea
+                                        className="w-full bg-white border border-gray-200 rounded-2xl p-5 focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 outline-none transition-all text-sm min-h-[120px] placeholder-gray-300"
+                                        placeholder="Briefly explain why you are requesting this specific room..."
+                                        value={bookingReason}
+                                        onChange={(e) => setBookingReason(e.target.value)}
+                                        disabled={isFull}
+                                    ></textarea>
                                 </div>
-                            )}
 
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">Why do you want this room? (Optional)</label>
-                                <textarea 
-                                    className="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-indigo-600 outline-none transition"
-                                    rows="3"
-                                    placeholder="E.g., I want to stay with my friends..."
-                                    value={bookingReason}
-                                    onChange={(e) => setBookingReason(e.target.value)}
-                                    disabled={isFull}
-                                ></textarea>
+                                <div className="space-y-4">
+                                    <button
+                                        onClick={handleBookRoom}
+                                        disabled={isFull}
+                                        className={`w-full py-5 rounded-[1.5rem] flex items-center justify-center gap-3 font-black text-xs uppercase tracking-widest text-white shadow-xl shadow-indigo-500/20 transition transform hover:-translate-y-1 active:scale-95 ${isFull ? 'bg-gray-400 cursor-not-allowed shadow-none' : 'bg-indigo-600 hover:bg-indigo-700'}`}
+                                    >
+                                        <CalendarCheck className="w-5 h-5" />
+                                        {isFull ? 'Locked (Full)' : 'Submit Booking Request'}
+                                    </button>
+
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <button onClick={handleSave} className="py-4 rounded-[1.25rem] flex items-center justify-center gap-2 font-black text-[10px] uppercase tracking-widest text-gray-600 bg-white border border-gray-200 hover:border-rose-500 hover:text-rose-500 transition-all">
+                                            <Heart className="w-4 h-4" /> Save
+                                        </button>
+                                        <button onClick={handleNotInterested} className="py-4 rounded-[1.25rem] flex items-center justify-center gap-2 font-black text-[10px] uppercase tracking-widest text-gray-400 bg-white border border-gray-200 hover:bg-gray-50 transition-all">
+                                            <XCircle className="w-4 h-4" /> Ignore
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="p-6 bg-white rounded-2xl border border-gray-100">
+                                    <div className="flex gap-4">
+                                        <div className="w-2 h-2 rounded-full bg-amber-400 mt-1 flex-shrink-0"></div>
+                                        <p className="text-[10px] text-gray-400 font-bold leading-relaxed uppercase tracking-wider">
+                                            Priority System: You can request multiple rooms. Our AI will prioritize your choices, but the warden will approve only one final allocation.
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
-
-                            <button 
-                                onClick={handleBookRoom}
-                                disabled={isFull}
-                                className={`w-full py-4 rounded-xl flex items-center justify-center gap-2 font-bold text-lg text-white shadow-lg transition transform hover:-translate-y-1 ${isFull ? 'bg-gray-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700'}`}
-                            >
-                                <CalendarCheck className="w-6 h-6" /> 
-                                {isFull ? 'Room Full' : 'Book This Room'}
-                            </button>
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <button onClick={handleSave} className="py-3 rounded-xl flex items-center justify-center gap-2 font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition">
-                                    <Heart className="w-5 h-5 text-rose-500" /> Save
-                                </button>
-                                <button onClick={handleNotInterested} className="py-3 rounded-xl flex items-center justify-center gap-2 font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition">
-                                    <XCircle className="w-5 h-5 text-gray-500" /> Ignore
-                                </button>
-                            </div>
-
-                            <p className="mt-4 text-xs text-gray-500 bg-gray-50 p-3 rounded-lg border border-gray-100 italic">
-                                <b>Priority Queue:</b> You can request multiple rooms. The admin will approve only one. Once approved, your other requests will be automatically declined.
-                            </p>
                         </div>
                     </div>
                 </div>

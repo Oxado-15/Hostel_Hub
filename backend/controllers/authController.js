@@ -46,7 +46,7 @@ const studentLogin = async (req, res) => {
         // Try to find user by email or rollNumber
         let user = await User.findOne({ 
             $or: [{ email: normalizedIdentifier }, { rollNumber: normalizedIdentifier }]
-        });
+        }).populate('roomAllocated');
 
         if (user) {
             // User exists, check password

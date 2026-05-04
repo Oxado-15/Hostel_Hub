@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
-import { Building, Filter, LogOut, CheckCircle, Search, Clock, Home } from 'lucide-react';
+import { Building, Filter, LogOut, CheckCircle, Search, Clock, Home, Users, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const StudentHome = () => {
     const { user, logout, updateUser } = useContext(AuthContext);
     const [rooms, setRooms] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [hasPending, setHasPending] = useState(false);
     const [filter, setFilter] = useState('All');
     const [search, setSearch] = useState('');
     const navigate = useNavigate();
@@ -17,7 +18,7 @@ const StudentHome = () => {
             navigate('/login');
             return;
         }
-        
+
         const fetchRooms = async () => {
             try {
                 const res = await axios.get('http://localhost:5000/api/rooms');
@@ -37,6 +38,11 @@ const StudentHome = () => {
                 if (res.data.roomAllocated !== user.roomAllocated) {
                     updateUser(res.data);
                 }
+
+                // Also check for pending requests
+                const bookingRes = await axios.get(`http://localhost:5000/api/bookings/student/${user._id}`);
+                const pending = bookingRes.data.some(b => b.status === 'pending');
+                setHasPending(pending);
             } catch (error) {
                 console.error("Error checking user status", error);
             }
@@ -81,94 +87,130 @@ const StudentHome = () => {
     );
 
     return (
-        <div className="min-h-screen bg-gray-50 font-sans transition-colors duration-500">
+        <div className="min-h-screen bg-[#F8FAFC] font-sans transition-colors duration-500">
             <style>{`
                 @keyframes fadeInUp {
-                    from { opacity: 0; transform: translateY(20px); }
+                    from { opacity: 0; transform: translateY(30px); }
                     to { opacity: 1; transform: translateY(0); }
                 }
                 .animate-fade-in-up {
-                    animation: fadeInUp 0.6s ease-out forwards;
+                    animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
                 }
                 .stagger-1 { animation-delay: 0.1s; }
                 .stagger-2 { animation-delay: 0.2s; }
                 .stagger-3 { animation-delay: 0.3s; }
+                .nav-glass {
+                    background: rgba(255, 255, 255, 0.8);
+                    backdrop-filter: blur(20px);
+                    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+                }
             `}</style>
 
-            {/* Header */}
-            <header className="bg-indigo-600 text-white shadow-md sticky top-0 z-30 transition-all duration-300">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-                    <div className="flex items-center gap-2 hover:scale-105 transition-transform cursor-pointer">
-                        <Building className="h-6 w-6" />
-                        <span className="font-bold text-xl tracking-tight">HostelHub</span>
+            {/* Premium Header */}
+            <header className="nav-glass sticky top-0 z-50 transition-all duration-300">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex justify-between items-center">
+                    <div className="flex items-center gap-4 group cursor-pointer" onClick={() => navigate('/home')}>
+                        <div className="p-2.5 bg-indigo-600 rounded-2xl shadow-lg shadow-indigo-500/30 group-hover:rotate-12 transition-transform">
+                            <Building className="h-6 w-6 text-white" />
+                        </div>
+                        <span className="font-black text-2xl tracking-tighter text-gray-900">HostelHub</span>
                     </div>
-                    <div className="flex items-center gap-4">
-                        <span className="text-indigo-100 hidden sm:inline-block">Welcome, {user?.name || user?.rollNumber}</span>
-                        <button onClick={() => navigate('/about-me')} className="text-sm bg-indigo-500 hover:bg-indigo-400 px-3 py-2 rounded-lg transition text-white shadow-sm">
-                            Profile
-                        </button>
-                        <button onClick={handleLogout} className="flex items-center gap-1 text-sm bg-indigo-700 hover:bg-indigo-800 px-3 py-2 rounded-lg transition shadow-sm">
-                            <LogOut className="h-4 w-4" /> Logout
-                        </button>
+
+                    <div className="flex items-center gap-6">
+                        <div className="hidden md:block text-right">
+                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Authenticated Student</p>
+                            <p className="text-sm font-bold text-gray-900">{user?.name || user?.rollNumber}</p>
+                        </div>
+                        <div className="h-10 w-px bg-gray-200 hidden md:block"></div>
+                        <div className="flex items-center gap-2">
+                            <button onClick={() => navigate('/about-me')} className="p-2.5 bg-gray-100 hover:bg-gray-200 rounded-xl transition text-gray-700 shadow-sm">
+                                <Users className="h-5 w-5" />
+                            </button>
+                            <button onClick={handleLogout} className="p-2.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-xl transition shadow-sm">
+                                <LogOut className="h-5 w-5" />
+                            </button>
+                        </div>
                     </div>
                 </div>
             </header>
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
                 {/* Allocation Banner */}
-                {user?.roomAllocated && (
-                    <div className="mb-8 bg-gradient-to-r from-green-600 to-teal-600 text-white p-6 rounded-2xl shadow-lg flex justify-between items-center animate-fade-in-up">
-                        <div className="flex items-center gap-4">
-                            <div className="bg-white/20 p-3 rounded-xl backdrop-blur-md">
-                                <CheckCircle className="h-8 w-8" />
+                {user?.roomAllocated ? (
+                    <div className="mb-12 bg-[#0F172A] text-white p-8 rounded-[2.5rem] shadow-2xl flex flex-col md:flex-row justify-between items-center gap-6 animate-fade-in-up relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-600/20 rounded-full blur-[80px] -mr-32 -mt-32"></div>
+                        <div className="flex items-center gap-6 relative z-10">
+                            <div className="p-5 bg-indigo-600 rounded-[1.5rem] shadow-xl shadow-indigo-500/20 group-hover:scale-110 transition-transform">
+                                <CheckCircle className="h-10 w-10 text-white" />
                             </div>
                             <div>
-                                <h2 className="text-2xl font-bold tracking-tight">Congratulations!</h2>
-                                <p className="text-green-100">You have been successfully allocated a room. Check details in your profile.</p>
+                                <h2 className="text-3xl font-black tracking-tight">Accommodation Secured.</h2>
+                                <p className="text-indigo-200/60 font-medium mt-1">You have been successfully allocated to a room. Welcome home!</p>
                             </div>
                         </div>
-                        <button 
-                            onClick={() => navigate(`/room/${user.roomAllocated}`)}
-                            className="bg-white text-green-700 px-6 py-2 rounded-xl font-bold hover:bg-green-50 transition transform hover:scale-105 active:scale-95 shadow-md"
+                        <button
+                            onClick={() => navigate(`/room/${user.roomAllocated._id || user.roomAllocated}`)}
+                            className="bg-white text-black px-10 py-4 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-indigo-500 hover:text-white transition-all transform hover:scale-105 active:scale-95 shadow-xl relative z-10"
                         >
-                            View Room
+                            Explore Room Details
+                        </button>
+                    </div>
+                ) : hasPending && (
+                    <div className="mb-12 bg-amber-50 border border-amber-200 p-8 rounded-[2.5rem] shadow-xl shadow-amber-500/5 flex flex-col md:flex-row justify-between items-center gap-6 animate-fade-in-up">
+                        <div className="flex items-center gap-6">
+                            <div className="p-5 bg-amber-100 rounded-[1.5rem] text-amber-600">
+                                <Clock className="h-10 w-10 animate-pulse" />
+                            </div>
+                            <div>
+                                <h2 className="text-3xl font-black tracking-tight text-amber-900">Request Under Review</h2>
+                                <p className="text-amber-700/60 font-medium mt-1 uppercase text-[10px] tracking-widest">Awaiting administrative validation for your allocation.</p>
+                            </div>
+                        </div>
+                        <button
+                            onClick={() => navigate('/my-requests')}
+                            className="bg-amber-600 text-white px-10 py-4 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-amber-700 transition-all shadow-lg active:scale-95"
+                        >
+                            Track Request
                         </button>
                     </div>
                 )}
 
-                {/* Controls */}
-                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100 animate-fade-in-up stagger-1">
-                    <div>
-                        <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Room Dashboard</h2>
-                        <p className="text-gray-500 text-sm">Real-time room availability synced across all students.</p>
-                    </div>
-                    
-                    <div className="flex flex-wrap items-center gap-3">
-                        <button onClick={() => navigate('/my-requests')} className="px-3 py-1.5 text-sm font-medium text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-lg hover:bg-indigo-100 transition flex items-center gap-1 shadow-sm">
-                            <Clock className="h-4 w-4" /> My Requests
+                {/* Navigation & Controls Section */}
+                <div className="bg-white p-2 rounded-[2rem] shadow-xl shadow-gray-200/50 border border-gray-100 mb-12 animate-fade-in-up stagger-1 flex flex-col xl:flex-row gap-4 items-center">
+                    <div className="flex flex-wrap items-center gap-2 p-2 bg-gray-50 rounded-[1.5rem] w-full xl:w-auto">
+                        <button onClick={() => navigate('/home')} className="flex items-center gap-2 px-6 py-3 bg-white text-indigo-600 rounded-[1.25rem] shadow-sm font-black text-xs uppercase tracking-widest border border-indigo-100">
+                            <Home className="h-4 w-4" /> All Rooms
                         </button>
-                        <button onClick={() => navigate('/saved')} className="px-3 py-1.5 text-sm font-medium text-rose-600 bg-rose-50 border border-rose-100 rounded-lg hover:bg-rose-100 transition shadow-sm">Saved Rooms</button>
-                        <button onClick={() => navigate('/not-interested')} className="px-3 py-1.5 text-sm font-medium text-gray-600 bg-gray-100 border border-gray-200 rounded-lg hover:bg-gray-200 transition shadow-sm">Ignored</button>
-                        <button onClick={() => navigate('/housefull')} className="px-3 py-1.5 text-sm font-medium text-red-600 bg-red-50 border border-red-100 rounded-lg hover:bg-red-100 transition shadow-sm">Housefull</button>
-                        
-                        <div className="flex items-center gap-2 border border-gray-200 rounded-lg px-2 bg-gray-50 flex-grow sm:flex-grow-0 focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
-                            <Search className="h-4 w-4 text-gray-400" />
-                            <input 
+                        <button onClick={() => navigate('/my-requests')} className="flex items-center gap-2 px-6 py-3 text-gray-500 hover:text-indigo-600 rounded-[1.25rem] font-black text-xs uppercase tracking-widest transition-colors">
+                            <Clock className="h-4 w-4" /> Requests
+                        </button>
+                        <button onClick={() => navigate('/saved')} className="flex items-center gap-2 px-6 py-3 text-gray-500 hover:text-rose-500 rounded-[1.25rem] font-black text-xs uppercase tracking-widest transition-colors">
+                            Saved
+                        </button>
+                        <button onClick={() => navigate('/housefull')} className="flex items-center gap-2 px-6 py-3 text-gray-500 hover:text-red-600 rounded-[1.25rem] font-black text-xs uppercase tracking-widest transition-colors">
+                            Full
+                        </button>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-center gap-4 w-full xl:w-auto ml-auto px-4 py-2">
+                        <div className="relative group w-full sm:w-64">
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                            <input
                                 type="text"
-                                placeholder="Search room..."
+                                placeholder="Search room ID..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                className="bg-transparent text-sm text-gray-700 py-2 w-full sm:w-32 outline-none border-none"
+                                className="pl-12 pr-6 py-3 w-full bg-gray-50 border border-transparent rounded-[1.25rem] text-sm focus:bg-white focus:border-indigo-100 focus:ring-4 focus:ring-indigo-50 outline-none transition-all"
                             />
                         </div>
 
-                        <div className="flex items-center gap-2 border border-gray-200 rounded-lg px-2 bg-gray-50 hover:bg-gray-100 transition-colors">
-                            <Filter className="h-4 w-4 text-gray-400" />
-                            <select 
-                                value={filter} 
+                        <div className="relative group w-full sm:w-48">
+                            <Filter className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                            <select
+                                value={filter}
                                 onChange={(e) => setFilter(e.target.value)}
-                                className="bg-transparent text-sm text-gray-700 focus:ring-0 block py-2 outline-none border-none cursor-pointer"
+                                className="pl-12 pr-6 py-3 w-full bg-gray-50 border border-transparent rounded-[1.25rem] text-sm focus:bg-white focus:border-indigo-100 outline-none transition-all appearance-none cursor-pointer"
                             >
                                 <option value="All">All Blocks</option>
                                 <option value="Junior Block">Junior Block</option>
@@ -178,57 +220,73 @@ const StudentHome = () => {
                     </div>
                 </div>
 
-                {/* Color Legend */}
-                <div className="flex flex-wrap justify-between items-center mb-6 animate-fade-in-up stagger-2">
-                    <div className="flex flex-wrap gap-4 text-sm text-gray-600">
-                        <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-green-500 shadow-sm shadow-green-200"></span> Empty</div>
-                        <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-yellow-500 shadow-sm shadow-yellow-200"></span> Partially Filled</div>
-                        <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-orange-500 shadow-sm shadow-orange-200"></span> Almost Full</div>
-                        <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-red-500 shadow-sm shadow-red-200"></span> Full</div>
+                {/* Grid Header */}
+                <div className="flex flex-col sm:flex-row justify-between items-end mb-8 gap-4 animate-fade-in-up stagger-2 px-2">
+                    <div>
+                        <h3 className="text-3xl font-black text-gray-900 tracking-tight">Available Inventory</h3>
+                        <div className="flex gap-4 mt-4">
+                            <div className="flex items-center gap-2 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">
+                                <span className="h-2.5 w-2.5 rounded-full bg-green-500 shadow-lg shadow-green-500/40"></span> 0% Occupied
+                            </div>
+                            <div className="flex items-center gap-2 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">
+                                <span className="h-2.5 w-2.5 rounded-full bg-red-500 shadow-lg shadow-red-500/40"></span> 100% Occupied
+                            </div>
+                        </div>
                     </div>
                     {search === '' && filter === 'All' && (
-                        <p className="text-gray-500 text-sm italic">Showing top 10 available rooms. Use search/filter to see more.</p>
+                        <span className="px-4 py-2 bg-gray-100 rounded-full text-[10px] font-black text-gray-500 uppercase tracking-widest border border-gray-200">
+                            Showing Top 10 Results
+                        </span>
                     )}
                 </div>
 
-                {/* Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 animate-fade-in-up stagger-3">
+                {/* Premium Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-8 animate-fade-in-up stagger-3">
                     {displayRooms.map((room, index) => {
                         const statusColorClass = getStatusColor(room.capacity, room.occupiedSeats);
+                        const progress = (room.occupiedSeats / room.capacity) * 100;
+
                         return (
-                            <div 
-                                key={room._id} 
+                            <div
+                                key={room._id}
                                 onClick={() => navigate(`/room/${room._id}`)}
                                 style={{ animationDelay: `${0.4 + (index * 0.05)}s` }}
-                                className="group relative bg-white border border-gray-100 rounded-2xl p-5 shadow-sm hover:shadow-2xl transition-all duration-300 cursor-pointer transform hover:-translate-y-2 overflow-hidden animate-fade-in-up"
+                                className="group bg-white rounded-[2rem] p-6 shadow-xl shadow-gray-200/40 border border-gray-100 hover:border-indigo-500 transition-all duration-500 cursor-pointer transform hover:-translate-y-3 hover:shadow-2xl animate-fade-in-up relative overflow-hidden"
                             >
-                                {/* Top accent bar based on status */}
-                                <div className={`absolute top-0 left-0 w-full h-2 ${statusColorClass} transition-colors duration-500`}></div>
-                                
-                                <div className="mt-2 mb-5">
-                                    <h3 className="text-2xl font-black text-gray-900 tracking-tight group-hover:text-indigo-600 transition-colors">{room.roomNumber}</h3>
-                                    <p className="text-xs text-gray-500 font-bold uppercase tracking-widest">{room.blockName}</p>
-                                    <p className="text-[10px] text-gray-400 font-medium">Floor {room.floorNumber}</p>
+                                <div className="flex justify-between items-start mb-10">
+                                    <div className="p-4 bg-gray-50 rounded-2xl group-hover:bg-indigo-600 transition-colors">
+                                        <Building className="h-6 w-6 text-gray-400 group-hover:text-white" />
+                                    </div>
+                                    <div className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest ${room.vacantSeats === 0 ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'}`}>
+                                        {room.vacantSeats === 0 ? 'Housefull' : `${room.vacantSeats} Free`}
+                                    </div>
                                 </div>
-                                
-                                <div className="flex justify-between items-end border-t border-gray-50 pt-4">
-                                    <div>
-                                        <p className={`text-3xl font-black leading-none ${room.vacantSeats === 0 ? 'text-gray-300' : 'text-indigo-600'}`}>
-                                            {room.vacantSeats}
-                                        </p>
-                                        <p className="text-[10px] text-gray-500 uppercase tracking-widest font-bold mt-1">Vacant</p>
+
+                                <div className="mb-8">
+                                    <h4 className="text-3xl font-black text-gray-900 tracking-tighter mb-1 group-hover:text-indigo-600 transition-colors">{room.roomNumber}</h4>
+                                    <div className="flex items-center gap-2 text-gray-400 font-bold text-xs uppercase tracking-widest">
+                                        <span>{room.blockName}</span>
+                                        <span className="h-1 w-1 bg-gray-300 rounded-full"></span>
+                                        <span>FL {room.floorNumber}</span>
                                     </div>
-                                    <div className="text-right">
-                                        <p className="text-sm font-black text-gray-400">
-                                            {room.occupiedSeats}/{room.capacity}
-                                        </p>
-                                        <div className="w-12 h-1 bg-gray-100 rounded-full mt-1 overflow-hidden">
-                                            <div 
-                                                className={`h-full ${statusColorClass} transition-all duration-1000`}
-                                                style={{ width: `${(room.occupiedSeats / room.capacity) * 100}%` }}
-                                            ></div>
-                                        </div>
+                                </div>
+
+                                <div className="space-y-3">
+                                    <div className="flex justify-between text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                        <span>Occupancy</span>
+                                        <span>{room.occupiedSeats}/{room.capacity}</span>
                                     </div>
+                                    <div className="h-2.5 w-full bg-gray-100 rounded-full overflow-hidden">
+                                        <div
+                                            className={`h-full ${statusColorClass} transition-all duration-1000 ease-out`}
+                                            style={{ width: `${progress}%` }}
+                                        ></div>
+                                    </div>
+                                </div>
+
+                                {/* Arrow Indicator */}
+                                <div className="absolute bottom-6 right-6 translate-x-12 group-hover:translate-x-0 transition-transform duration-500">
+                                    <ArrowRight className="h-5 w-5 text-indigo-600" />
                                 </div>
                             </div>
                         )

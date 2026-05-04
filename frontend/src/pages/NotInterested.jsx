@@ -41,45 +41,69 @@ const NotInterested = () => {
     if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
 
     return (
-        <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 font-sans">
-            <div className="max-w-4xl mx-auto space-y-6">
-                
-                <div className="flex justify-between items-center">
-                    <button 
-                        onClick={() => navigate('/home')} 
-                        className="flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-medium transition"
-                    >
-                        <ArrowLeft className="w-4 h-4" /> Back to Dashboard
-                    </button>
-                </div>
+        <div className="min-h-screen bg-[#F8FAFC] py-16 px-4 sm:px-6 lg:px-8 font-sans">
+            <style>{`
+                @keyframes slideInUp {
+                    from { opacity: 0; transform: translateY(20px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                .animate-slide-up {
+                    animation: slideInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+                }
+            `}</style>
 
-                <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-                    <div className="bg-gray-600 p-8 text-white flex items-center gap-4">
-                        <XCircle className="w-8 h-8" />
-                        <div>
-                            <h1 className="text-3xl font-bold">Not Interested</h1>
-                            <p className="text-gray-200 mt-1">Rooms you have chosen to ignore.</p>
+            <div className="max-w-4xl mx-auto space-y-10">
+
+                <button
+                    onClick={() => navigate('/home')}
+                    className="flex items-center gap-3 text-gray-500 hover:text-indigo-600 font-black text-xs uppercase tracking-[0.2em] transition-all group"
+                >
+                    <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                    Back to Terminal
+                </button>
+
+                <div className="bg-white rounded-[3rem] shadow-2xl shadow-gray-200/50 border border-gray-100 overflow-hidden animate-fade-in">
+                    <div className="bg-[#1E293B] p-12 text-white relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -mr-32 -mt-32"></div>
+                        <div className="relative z-10 flex items-center gap-6">
+                            <div className="p-4 bg-white/10 backdrop-blur-md rounded-2xl border border-white/10">
+                                <XCircle className="w-8 h-8 text-gray-400" />
+                            </div>
+                            <div>
+                                <h1 className="text-4xl font-black tracking-tighter">Archive Repository</h1>
+                                <p className="text-gray-400 font-medium mt-1 uppercase text-xs tracking-widest">Units excluded from your active search</p>
+                            </div>
                         </div>
                     </div>
 
-                    <div className="p-8">
+                    <div className="p-12">
                         {lists.length === 0 ? (
-                            <p className="text-gray-500 text-center py-8">You haven't ignored any rooms.</p>
+                            <div className="py-20 text-center space-y-6">
+                                <XCircle className="w-16 h-16 text-gray-100 mx-auto" />
+                                <p className="text-gray-400 font-black text-sm uppercase tracking-widest leading-relaxed">
+                                    Archive is empty.<br />No units have been excluded yet.
+                                </p>
+                            </div>
                         ) : (
-                            <div className="grid gap-4">
-                                {lists.map(item => {
+                            <div className="grid gap-6">
+                                {lists.map((item, i) => {
                                     const room = item.roomId;
                                     return (
-                                        <div key={item._id} className="flex justify-between items-center p-4 border border-gray-200 rounded-xl bg-gray-50">
-                                            <div>
-                                                <h3 className="font-bold text-lg text-gray-900 line-through">{room.roomNumber}</h3>
-                                                <p className="text-sm text-gray-500">{room.blockName}</p>
+                                        <div key={item._id} className="group flex justify-between items-center p-8 bg-[#F8FAFC] border border-gray-100 rounded-[2.5rem] transition-all duration-500 animate-slide-up hover:bg-white hover:shadow-xl hover:shadow-gray-200/50" style={{ animationDelay: `${i * 0.05}s` }}>
+                                            <div className="flex items-center gap-8">
+                                                <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-xl font-black text-gray-300 shadow-sm border border-gray-100 group-hover:text-gray-400 transition-all">
+                                                    {room.roomNumber}
+                                                </div>
+                                                <div>
+                                                    <h3 className="font-black text-lg text-gray-400 line-through tracking-tight group-hover:text-gray-500 transition-all">{room.blockName}</h3>
+                                                    <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest">Status: Excluded from primary view</p>
+                                                </div>
                                             </div>
-                                            <button 
+                                            <button
                                                 onClick={() => handleRemove(room._id)}
-                                                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-200 rounded-lg transition"
+                                                className="px-8 py-4 bg-white border border-gray-200 text-gray-400 hover:text-indigo-600 hover:border-indigo-200 hover:bg-indigo-50 rounded-2xl transition-all font-black text-[10px] uppercase tracking-widest shadow-sm"
                                             >
-                                                Restore
+                                                Restore Unit
                                             </button>
                                         </div>
                                     );

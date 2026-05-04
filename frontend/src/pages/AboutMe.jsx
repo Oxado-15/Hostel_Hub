@@ -76,139 +76,148 @@ const AboutMe = () => {
     if (loading) return <div className="min-h-screen flex items-center justify-center">Loading profile...</div>;
 
     return (
-        <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 font-sans">
-            <div className="max-w-3xl mx-auto space-y-6">
-                
-                <button 
-                    onClick={() => navigate('/home')} 
-                    className="flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-medium transition"
+        <div className="min-h-screen bg-[#F8FAFC] py-16 px-4 sm:px-6 lg:px-8 font-sans">
+            <div className="max-w-4xl mx-auto space-y-10">
+
+                <button
+                    onClick={() => navigate('/home')}
+                    className="flex items-center gap-3 text-gray-500 hover:text-indigo-600 font-black text-xs uppercase tracking-[0.2em] transition-all group"
                 >
-                    <ArrowLeft className="w-4 h-4" /> Back to Dashboard
+                    <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                    Back to Terminal
                 </button>
 
-                <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-                    <div className="bg-indigo-600 p-8 text-white">
-                        <h1 className="text-3xl font-bold">My Profile</h1>
-                        <p className="text-indigo-100 mt-2">Update your details to enable email login.</p>
+                <div className="bg-white rounded-[3rem] shadow-2xl shadow-gray-200/50 border border-gray-100 overflow-hidden animate-fade-in">
+                    <div className="bg-[#0F172A] p-12 text-white relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-600/20 rounded-full blur-3xl -mr-32 -mt-32"></div>
+                        <div className="relative z-10">
+                            <h1 className="text-4xl font-black tracking-tighter">Academic Profile</h1>
+                            <p className="text-indigo-200/60 font-medium mt-2 uppercase text-xs tracking-widest">Manage your global identity and credentials</p>
+                        </div>
                     </div>
 
-                    <div className="p-8">
+                    <div className="p-12">
                         {message.text && (
-                            <div className={`mb-6 p-4 rounded-lg text-sm font-medium ${message.type === 'error' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>
+                            <div className={`mb-10 p-6 rounded-2xl text-xs font-black uppercase tracking-widest animate-slide-in ${message.type === 'error' ? 'bg-red-50 text-red-700 border border-red-100' : 'bg-emerald-50 text-emerald-700 border border-emerald-100'}`}>
                                 {message.text}
                             </div>
                         )}
 
-                        <form onSubmit={handleSubmit} className="space-y-6">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                                    <div className="relative">
-                                        <User className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                                        <input 
-                                            type="text" name="name" required
-                                            value={formData.name} onChange={handleChange}
-                                            className="pl-10 w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none"
-                                        />
+                        <form onSubmit={handleSubmit} className="space-y-12">
+                            <section>
+                                <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em] mb-10 flex items-center gap-4">
+                                    Primary Information <div className="h-px bg-gray-100 flex-grow"></div>
+                                </h3>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="space-y-2">
+                                        <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Full Legal Name</label>
+                                        <div className="relative group">
+                                            <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-300 group-focus-within:text-indigo-500 transition-colors" />
+                                            <input
+                                                type="text" name="name" required
+                                                value={formData.name} onChange={handleChange}
+                                                className="pl-12 w-full px-5 py-4 bg-gray-50 border border-transparent rounded-2xl focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 outline-none transition-all text-sm font-bold"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">System Identifier (Email)</label>
+                                        <div className="relative">
+                                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-200" />
+                                            <input
+                                                type="email" name="email" required disabled
+                                                value={formData.email} onChange={handleChange}
+                                                className="pl-12 w-full px-5 py-4 bg-gray-100 border border-gray-100 rounded-2xl text-sm font-bold text-gray-400 cursor-not-allowed outline-none"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Roll Number / UID</label>
+                                        <div className="relative group">
+                                            <Hash className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-300 group-focus-within:text-indigo-500 transition-colors" />
+                                            <input
+                                                type="text" name="rollNumber" required placeholder="e.g., 210001"
+                                                value={formData.rollNumber} onChange={handleChange}
+                                                className="pl-12 w-full px-5 py-4 bg-gray-50 border border-transparent rounded-2xl focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 outline-none transition-all text-sm font-bold"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Academic Branch</label>
+                                        <div className="relative group">
+                                            <BookOpen className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-300 group-focus-within:text-indigo-500 transition-colors" />
+                                            <input
+                                                type="text" name="branch" required placeholder="e.g., CSE"
+                                                value={formData.branch} onChange={handleChange}
+                                                className="pl-12 w-full px-5 py-4 bg-gray-50 border border-transparent rounded-2xl focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 outline-none transition-all text-sm font-bold"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
+                            </section>
 
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                                    <div className="relative">
-                                        <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                                        <input 
-                                            type="email" name="email" required disabled
-                                            value={formData.email} onChange={handleChange}
-                                            className="pl-10 w-full px-4 py-2 bg-gray-100 border border-gray-200 rounded-lg focus:ring-0 outline-none text-gray-500 cursor-not-allowed"
-                                        />
-                                    </div>
-                                </div>
+                            <section>
+                                <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em] mb-10 flex items-center gap-4">
+                                    Administrative Details <div className="h-px bg-gray-100 flex-grow"></div>
+                                </h3>
 
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Roll Number</label>
-                                    <div className="relative">
-                                        <Hash className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                                        <input 
-                                            type="text" name="rollNumber" required placeholder="e.g., 210001"
-                                            value={formData.rollNumber} onChange={handleChange}
-                                            className="pl-10 w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Branch</label>
-                                    <div className="relative">
-                                        <BookOpen className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                                        <input 
-                                            type="text" name="branch" required placeholder="e.g., CSE"
-                                            value={formData.branch} onChange={handleChange}
-                                            className="pl-10 w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Section</label>
-                                    <div className="relative">
-                                        <Hash className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                                        <input 
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                    <div className="space-y-2">
+                                        <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Section</label>
+                                        <input
                                             type="text" name="section" required placeholder="e.g., A"
                                             value={formData.section} onChange={handleChange}
-                                            className="pl-10 w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none"
+                                            className="w-full px-5 py-4 bg-gray-50 border border-transparent rounded-2xl focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 outline-none transition-all text-sm font-bold"
                                         />
                                     </div>
-                                </div>
 
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">College Code</label>
-                                    <div className="relative">
-                                        <Building className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                                        <input 
-                                            type="text" name="collegeCode"
+                                    <div className="space-y-2">
+                                        <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">College Code</label>
+                                        <input
+                                            type="text" name="collegeCode" placeholder="e.g., KEC"
                                             value={formData.collegeCode} onChange={handleChange}
-                                            className="pl-10 w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none"
+                                            className="w-full px-5 py-4 bg-gray-50 border border-transparent rounded-2xl focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 outline-none transition-all text-sm font-bold"
                                         />
                                     </div>
-                                </div>
 
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Admission Year</label>
-                                    <div className="relative">
-                                        <Calendar className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                                        <input 
-                                            type="text" name="admissionYear"
+                                    <div className="space-y-2">
+                                        <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Batch Year</label>
+                                        <input
+                                            type="text" name="admissionYear" placeholder="e.g., 2021"
                                             value={formData.admissionYear} onChange={handleChange}
-                                            className="pl-10 w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none"
+                                            className="w-full px-5 py-4 bg-gray-50 border border-transparent rounded-2xl focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 outline-none transition-all text-sm font-bold"
                                         />
                                     </div>
                                 </div>
-                            </div>
+                            </section>
 
-                            <div className="pt-6 border-t border-gray-100">
-                                <h3 className="text-lg font-bold text-gray-900 mb-4">Security</h3>
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Update Password (Optional)</label>
-                                    <div className="relative">
-                                        <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                                        <input 
-                                            type="password" name="password" placeholder="Leave blank to keep current"
-                                            value={formData.password} onChange={handleChange}
-                                            className="pl-10 w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none"
-                                        />
+                            <div className="pt-10 border-t border-gray-100">
+                                <div className="flex flex-col md:flex-row items-center gap-10">
+                                    <div className="flex-grow space-y-2">
+                                        <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Access Credentials</label>
+                                        <div className="relative group">
+                                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-300 group-focus-within:text-indigo-500 transition-colors" />
+                                            <input
+                                                type="password" name="password" placeholder="Leave blank to maintain current access"
+                                                value={formData.password} onChange={handleChange}
+                                                className="pl-12 w-full px-5 py-4 bg-gray-50 border border-transparent rounded-2xl focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 outline-none transition-all text-sm font-bold"
+                                            />
+                                        </div>
                                     </div>
+
+                                    <button
+                                        type="submit"
+                                        disabled={saving}
+                                        className="w-full md:w-auto px-12 py-5 bg-indigo-600 text-white rounded-[1.5rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-500/20 transition transform hover:-translate-y-1 active:scale-95 disabled:opacity-50 disabled:translate-y-0"
+                                    >
+                                        {saving ? 'Syncing...' : 'Update Repository'}
+                                    </button>
                                 </div>
                             </div>
-
-                            <button 
-                                type="submit" 
-                                disabled={saving}
-                                className="w-full py-4 rounded-xl flex items-center justify-center gap-2 font-bold text-white shadow-lg transition transform hover:-translate-y-1 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-70"
-                            >
-                                {saving ? 'Saving...' : 'Save Profile'}
-                            </button>
                         </form>
                     </div>
                 </div>
@@ -216,5 +225,6 @@ const AboutMe = () => {
         </div>
     );
 };
+
 
 export default AboutMe;
